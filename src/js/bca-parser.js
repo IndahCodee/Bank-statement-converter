@@ -19,7 +19,11 @@ const BCAParser = {
      */
     async extractTextFromPDF(arrayBuffer) {
         if (typeof pdfjsLib === 'undefined') {
-            throw new Error("Library PDF.js belum dimuat. Pastikan koneksi internet aktif untuk memuat library.");
+            throw new Error(window.I18N ? window.I18N.t('err_bca_pdfjs_missing') : "PDF.js library is not loaded yet. Please ensure an active internet connection to load the library.");
+        }
+
+        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
         const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });

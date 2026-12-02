@@ -6,6 +6,11 @@
 let currentBank = 'mandiri';
 let selectedFile = null;
 let currentStatementData = null; // { bank, nama, noRek, periode, records: [...] }
+let lastStatus = null; // { key, params, type }
+
+function t(key, params) {
+    return window.I18N ? window.I18N.t(key, params) : key;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // Setup Drag and Drop
@@ -51,7 +56,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (downloadOdooBtn) downloadOdooBtn.addEventListener('click', downloadOdooStatement);
     if (downloadMutasiBtn) downloadMutasiBtn.addEventListener('click', downloadMutasiTable);
+
+    // Language Switcher
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (window.I18N) {
+                window.I18N.setLang(btn.dataset.lang);
+            }
+        });
+    });
+
+    window.addEventListener('langchange', () => {
+        renderBankUI(currentBank);
+        if (currentStatementData) {
+            renderAccountCard(currentStatementData);
+            renderPreviewTable(currentStatementData.records);
+        }
+        if (lastStatus) {
+            showStatus(lastStatus.key, lastStatus.type, lastStatus.params);
+        }
+    });
+
+    if (window.I18N) {
+        window.I18N.applyTranslations();
+    }
+    renderBankUI(currentBank);
 });
+
+const BANK_ACCEPT_MAP = {
+    mandiri: '.csv, .xlsx, .xls',
+    bca: '.pdf',
+    bri: '.csv, .xlsx, .xls',
+    bsi: '.xlsx, .xls'
+};
+
+function renderBankUI(bank) {
+    const fileInput = document.getElementById('fileInput');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const uploadSublabel = document.getElementById('uploadSublabel');
+    const rulesTitle = document.getElementById('rulesTitle');
+    const rulesList = document.getElementById('rulesList');
+
+    // Toggle active tab classes
+    ['mandiri', 'bca', 'bri', 'bsi'].forEach(b => {
+        const tab = document.getElementById('tab' + b.toUpperCase());
+        if (tab) tab.classList.toggle('active', b === bank);
+    });
+
+    if (fileInput) fileInput.accept = BANK_ACCEPT_MAP[bank] || '';
+    if (uploadLabel) uploadLabel.innerText = t(`${bank}_upload_label`);
+    if (uploadSublabel) uploadSublabel.innerText = t(`${bank}_upload_sublabel`);
+    if (rulesTitle) rulesTitle.innerText = t(`${bank}_rules_title`);
+    if (rulesList) rulesList.innerHTML = t(`${bank}_rules_html`);
+}
 
 window.switchBank = function(bank) {
     currentBank = bank;
@@ -60,10 +117,6 @@ window.switchBank = function(bank) {
 
     const fileInput = document.getElementById('fileInput');
     const fileNameDisplay = document.getElementById('fileNameDisplay');
-    const uploadLabel = document.getElementById('uploadLabel');
-    const uploadSublabel = document.getElementById('uploadSublabel');
-    const rulesTitle = document.getElementById('rulesTitle');
-    const rulesList = document.getElementById('rulesList');
     const downloadOdooBtn = document.getElementById('downloadOdooBtn');
     const downloadMutasiBtn = document.getElementById('downloadMutasiBtn');
 
@@ -72,64 +125,10 @@ window.switchBank = function(bank) {
     hideStatus();
     hidePreview();
 
-    // Toggle active tab classes
-    ['mandiri', 'bca', 'bri', 'bsi'].forEach(b => {
-        const tab = document.getElementById('tab' + b.toUpperCase());
-        if (tab) tab.classList.toggle('active', b === bank);
-    });
-
     if (downloadOdooBtn) downloadOdooBtn.disabled = true;
     if (downloadMutasiBtn) downloadMutasiBtn.disabled = true;
 
-    if (bank === 'mandiri') {
-        if (fileInput) fileInput.accept = ".csv, .xlsx, .xls";
-        if (uploadLabel) uploadLabel.innerText = "Pilih atau Seret File Rekening Koran Mandiri";
-        if (uploadSublabel) uploadSublabel.innerText = "Format: .csv";
-        if (rulesTitle) rulesTitle.innerText = "Keterangan Format File Bank Mandiri:";
-        if (rulesList) {
-            rulesList.innerHTML = `
-                <li>Mendukung file <code>.csv</code> asli unduhan Kopra</li>
-                <li>Kolom otomatis terdeteksi: <code>PostDate/Date</code>, <code>Remarks/Keterangan</code>, <code>Credit</code>, <code>Debit</code>.</li>
-                <li>Mendukung ekspor ke <b>Odoo Clean (.xlsx)</b> dan <b>Tabel Mutasi Lengkap (.xlsx)</b>.</li>
-            `;
-        }
-    } else if (bank === 'bca') {
-        if (fileInput) fileInput.accept = ".pdf";
-        if (uploadLabel) uploadLabel.innerText = "Pilih atau Seret File PDF Rekening Koran BCA";
-        if (uploadSublabel) uploadSublabel.innerText = "Format: .pdf";
-        if (rulesTitle) rulesTitle.innerText = "Keterangan Format File Bank BCA:";
-        if (rulesList) {
-            rulesList.innerHTML = `
-                <li>File input berupa <code>.pdf</code> unduhan e-statement mutasi rekening BCA.</li>
-                <li>Mendukung ekstraksi otomatis multiline catatan transfer bertingkat (berita acara/nama pengirim).</li>
-                <li>Memisahkan transaksi <b>Debet (DB)</b> vs <b>Credit (CR)</b> dan merekonstruksi saldo berjalan secara presisi.</li>
-            `;
-        }
-    } else if (bank === 'bri') {
-        if (fileInput) fileInput.accept = ".csv, .xlsx, .xls";
-        if (uploadLabel) uploadLabel.innerText = "Pilih atau Seret File Rekening Koran BRI";
-        if (uploadSublabel) uploadSublabel.innerText = "Format: .csv";
-        if (rulesTitle) rulesTitle.innerText = "Keterangan Format File Bank BRI:";
-        if (rulesList) {
-            rulesList.innerHTML = `
-                <li>Mendukung file <code>.csv</code> unduhan mutasi rekening BRI.</li>
-                <li>Mendeteksi kolom: <code>TGL_TRAN</code>, <code>DESK_TRAN / REMARK_CUSTOM</code>, <code>MUTASI_DEBET</code>, <code>MUTASI_KREDIT</code>, <code>SALDO_AKHIR_MUTASI</code>.</li>
-                <li>Mendukung ekspor ke <b>Odoo Clean (.xlsx)</b> dan <b>Tabel Mutasi Lengkap (.xlsx)</b>.</li>
-            `;
-        }
-    } else if (bank === 'bsi') {
-        if (fileInput) fileInput.accept = ".xlsx, .xls";
-        if (uploadLabel) uploadLabel.innerText = "Pilih atau Seret File Excel Rekening Koran BSI";
-        if (uploadSublabel) uploadSublabel.innerText = "Format: .xlsx / .xls";
-        if (rulesTitle) rulesTitle.innerText = "Keterangan Format File Bank BSI:";
-        if (rulesList) {
-            rulesList.innerHTML = `
-                <li>Mendukung file <code>.xlsx</code> murni maupun <code>.xls</code> web export dari BSI.</li>
-                <li>Ekstraksi otomatis header: No. Rekening, Periode, serta kolom <code>Waktu Transaksi</code>, <code>Deskripsi</code>, <code>Debet</code>, <code>Kredit</code>, <code>Saldo Riil</code>.</li>
-                <li>Mendukung ekspor ke <b>Odoo Clean (.xlsx)</b> dan <b>Tabel Mutasi Lengkap (.xlsx)</b>.</li>
-            `;
-        }
-    }
+    renderBankUI(bank);
 };
 
 window.handleFileSelect = function(event) {
@@ -152,41 +151,43 @@ function handleFile(file) {
 
     if (currentBank === 'mandiri') {
         if (ext !== 'csv' && ext !== 'xlsx' && ext !== 'xls') {
-            showStatus("Format file tidak sesuai. Untuk Bank Mandiri, mohon gunakan file .csv atau .xlsx / .xls asli dari Kopra / Mandiri Online.", "error");
+            showStatus('status_invalid_mandiri', 'error');
             return;
         }
         processMandiriFile(file);
     } else if (currentBank === 'bca') {
         if (ext !== 'pdf') {
-            showStatus("Format file tidak sesuai. Untuk Bank BCA, mohon gunakan file e-statement digital .pdf asli dari BCA.", "error");
+            showStatus('status_invalid_bca', 'error');
             return;
         }
         processBCAFile(file);
     } else if (currentBank === 'bri') {
         if (ext !== 'csv' && ext !== 'xlsx' && ext !== 'xls') {
-            showStatus("Format file tidak sesuai. Untuk Bank BRI, mohon gunakan file .csv atau .xlsx dari CMS BRI / QLola / BRImo.", "error");
+            showStatus('status_invalid_bri', 'error');
             return;
         }
         processBRIFile(file);
     } else if (currentBank === 'bsi') {
         if (ext !== 'xlsx' && ext !== 'xls') {
-            showStatus("Format file tidak sesuai. Untuk Bank BSI, mohon gunakan file e-statement .xlsx atau .xls dari BSI Net Banking.", "error");
+            showStatus('status_invalid_bsi', 'error');
             return;
         }
         processBSIFile(file);
     }
 }
 
-function showStatus(msg, type) {
+function showStatus(key, type, params) {
+    lastStatus = { key, params, type };
     const statusBox = document.getElementById('statusBox');
     if (statusBox) {
-        statusBox.innerText = msg;
+        statusBox.innerText = t(key, params);
         statusBox.className = 'status-box ' + type;
         statusBox.style.display = 'block';
     }
 }
 
 function hideStatus() {
+    lastStatus = null;
     const statusBox = document.getElementById('statusBox');
     if (statusBox) {
         statusBox.style.display = 'none';
@@ -201,42 +202,47 @@ function hidePreview() {
     if (previewSection) previewSection.style.display = 'none';
 }
 
+function renderAccountCard(statementData) {
+    const accountCard = document.getElementById('accountCard');
+    if (!accountCard) return;
+
+    document.getElementById('metaBank').innerText = statementData.bank || currentBank.toUpperCase();
+    document.getElementById('metaNama').innerText = statementData.nama || t('meta_not_found');
+    document.getElementById('metaNoRek').innerText = statementData.noRek || t('meta_not_found');
+    document.getElementById('metaPeriode').innerText = statementData.periode || '-';
+
+    const metaIntegrity = document.getElementById('metaIntegrity');
+    if (metaIntegrity) {
+        if (statementData.integrityIssues && statementData.integrityIssues > 0) {
+            metaIntegrity.innerText = t('meta_integrity_warning', { count: statementData.integrityIssues });
+            metaIntegrity.className = 'meta-value warning';
+        } else {
+            metaIntegrity.innerText = t('meta_integrity_valid');
+            metaIntegrity.className = 'meta-value success';
+        }
+    }
+    accountCard.style.display = 'block';
+}
+
 function updateSuccessState(statementData) {
     currentStatementData = statementData;
     const downloadOdooBtn = document.getElementById('downloadOdooBtn');
     const downloadMutasiBtn = document.getElementById('downloadMutasiBtn');
-    const accountCard = document.getElementById('accountCard');
 
     if (downloadOdooBtn) downloadOdooBtn.disabled = false;
     if (downloadMutasiBtn) downloadMutasiBtn.disabled = false;
 
-    // Tampilkan Card Info
-    if (accountCard) {
-        document.getElementById('metaBank').innerText = statementData.bank || currentBank.toUpperCase();
-        document.getElementById('metaNama').innerText = statementData.nama || "(Tidak tertera di file)";
-        document.getElementById('metaNoRek').innerText = statementData.noRek || "(Tidak tertera di file)";
-        document.getElementById('metaPeriode').innerText = statementData.periode || "-";
-
-        const metaIntegrity = document.getElementById('metaIntegrity');
-        if (metaIntegrity) {
-            if (statementData.integrityIssues && statementData.integrityIssues > 0) {
-                metaIntegrity.innerText = `Peringatan (${statementData.integrityIssues} selisih saldo)`;
-                metaIntegrity.className = 'meta-value warning';
-            } else {
-                metaIntegrity.innerText = "Valid (100% Cocok)";
-                metaIntegrity.className = 'meta-value success';
-            }
-        }
-        accountCard.style.display = 'block';
-    }
-
+    renderAccountCard(statementData);
     renderPreviewTable(statementData.records);
-    showStatus(`Berhasil memproses ${statementData.records.length} transaksi (${statementData.bank || currentBank.toUpperCase()}). Siap diunduh.`, "success");
+    showStatus('status_success', 'success', {
+        count: statementData.records.length,
+        bank: statementData.bank || currentBank.toUpperCase()
+    });
 }
 
 // 1. Process Mandiri (CSV / XLSX / XLS)
 function processMandiriFile(file) {
-    showStatus("Sedang membaca dan memproses mutasi Bank Mandiri...", "info");
+    showStatus('status_processing_mandiri', 'info');
     const ext = file.name.toLowerCase().split('.').pop();
 
     if (ext === 'xlsx' || ext === 'xls') {
@@ -248,7 +254,7 @@ function processMandiriFile(file) {
                 const parsed = window.MandiriParser.parseWorkbook(workbook);
 
                 if (!parsed || parsed.records.length === 0) {
-                    showStatus("Gagal: Tidak ditemukan transaksi valid pada file Excel Mandiri ini.", "error");
+                    showStatus('status_no_tx_mandiri_excel', 'error');
                     return;
                 }
 
@@ -262,7 +268,7 @@ function processMandiriFile(file) {
                 });
             } catch (err) {
                 console.error(err);
-                showStatus("Gagal memproses file Mandiri: " + err.message, "error");
+                showStatus('status_err_mandiri', 'error', { message: err.message });
             }
         };
         reader.readAsArrayBuffer(file);
@@ -274,7 +280,7 @@ function processMandiriFile(file) {
                 const parsed = window.MandiriParser.parse(content);
 
                 if (!parsed || parsed.records.length === 0) {
-                    showStatus("Gagal: Tidak ditemukan transaksi valid pada file CSV Mandiri ini.", "error");
+                    showStatus('status_no_tx_mandiri_csv', 'error');
                     return;
                 }
 
@@ -288,7 +294,7 @@ function processMandiriFile(file) {
                 });
             } catch (err) {
                 console.error(err);
-                showStatus("Gagal memproses file Mandiri: " + err.message, "error");
+                showStatus('status_err_mandiri', 'error', { message: err.message });
             }
         };
         reader.readAsText(file);
@@ -297,7 +303,7 @@ function processMandiriFile(file) {
 
 // 2. Process BCA (PDF)
 function processBCAFile(file) {
-    showStatus("Sedang membaca dan memproses mutasi PDF BCA...", "info");
+    showStatus('status_processing_bca', 'info');
     const reader = new FileReader();
     reader.onload = async function(evt) {
         try {
@@ -305,7 +311,7 @@ function processBCAFile(file) {
             const parsed = await window.BCAParser.parsePDF(arrayBuffer);
 
             if (!parsed || parsed.records.length === 0) {
-                showStatus("Gagal: Tidak ditemukan transaksi mutasi pada file PDF BCA ini. Pastikan file bukan hasil scan foto/gambar.", "error");
+                showStatus('status_no_tx_bca', 'error');
                 return;
             }
 
@@ -319,7 +325,7 @@ function processBCAFile(file) {
             });
         } catch (err) {
             console.error(err);
-            showStatus("Terjadi error parsing PDF BCA: " + err.message, "error");
+            showStatus('status_err_bca', 'error', { message: err.message });
         }
     };
     reader.readAsArrayBuffer(file);
@@ -327,7 +333,7 @@ function processBCAFile(file) {
 
 // 3. Process BRI (CSV / XLSX)
 function processBRIFile(file) {
-    showStatus("Sedang membaca dan memproses mutasi Bank BRI...", "info");
+    showStatus('status_processing_bri', 'info');
     const ext = file.name.toLowerCase().split('.').pop();
 
     if (ext === 'xlsx' || ext === 'xls') {
@@ -339,7 +345,7 @@ function processBRIFile(file) {
                 const parsed = window.BRIParser.parseWorkbook(workbook);
 
                 if (!parsed || parsed.records.length === 0) {
-                    showStatus("Gagal: Tidak ditemukan transaksi valid pada file Excel BRI ini.", "error");
+                    showStatus('status_no_tx_bri_excel', 'error');
                     return;
                 }
 
@@ -353,7 +359,7 @@ function processBRIFile(file) {
                 });
             } catch (err) {
                 console.error(err);
-                showStatus("Gagal memproses file BRI: " + err.message, "error");
+                showStatus('status_err_bri', 'error', { message: err.message });
             }
         };
         reader.readAsArrayBuffer(file);
@@ -365,7 +371,7 @@ function processBRIFile(file) {
                 const parsed = window.BRIParser.parse(content);
 
                 if (!parsed || parsed.records.length === 0) {
-                    showStatus("Gagal: Tidak ditemukan transaksi valid pada file CSV BRI ini.", "error");
+                    showStatus('status_no_tx_bri_csv', 'error');
                     return;
                 }
 
@@ -379,7 +385,7 @@ function processBRIFile(file) {
                 });
             } catch (err) {
                 console.error(err);
-                showStatus("Gagal memproses file BRI: " + err.message, "error");
+                showStatus('status_err_bri', 'error', { message: err.message });
             }
         };
         reader.readAsText(file);
@@ -388,7 +394,7 @@ function processBRIFile(file) {
 
 // 4. Process BSI (HTML .xls / XLSX)
 function processBSIFile(file) {
-    showStatus("Sedang membaca dan memproses mutasi BSI...", "info");
+    showStatus('status_processing_bsi', 'info');
     const reader = new FileReader();
     reader.onload = function(evt) {
         try {
@@ -408,7 +414,7 @@ function processBSIFile(file) {
             }
 
             if (!parsed || parsed.records.length === 0) {
-                showStatus("Gagal: Tidak ditemukan transaksi pada file Excel / XLS BSI ini.", "error");
+                showStatus('status_no_tx_bsi', 'error');
                 return;
             }
 
@@ -422,7 +428,7 @@ function processBSIFile(file) {
             });
         } catch (err) {
             console.error(err);
-            showStatus("Terjadi error parsing BSI: " + err.message, "error");
+            showStatus('status_err_bsi', 'error', { message: err.message });
         }
     };
     reader.readAsArrayBuffer(file);
@@ -434,15 +440,16 @@ function renderPreviewTable(records) {
     const previewTitle = document.getElementById('previewTitle');
     const previewCount = document.getElementById('previewCount');
     const previewSection = document.getElementById('previewSection');
+    const locale = window.I18N ? window.I18N.getLocale() : 'en-US';
 
     if (previewTableHead) {
         previewTableHead.innerHTML = `
-            <th>No</th>
-            <th>Tanggal</th>
-            <th>Keterangan / Deskripsi</th>
-            <th>Debet</th>
-            <th>Credit</th>
-            <th>Saldo</th>
+            <th>${t('th_no')}</th>
+            <th>${t('th_date')}</th>
+            <th>${t('th_desc')}</th>
+            <th>${t('th_debit')}</th>
+            <th>${t('th_credit')}</th>
+            <th>${t('th_balance')}</th>
         `;
     }
     if (previewTableBody) {
@@ -452,20 +459,20 @@ function renderPreviewTable(records) {
                 <td>${r.date}</td>
                 <td>${r.description}</td>
                 <td style="color: ${r.debet > 0 ? '#fca5a5' : '#6b7280'}">
-                    ${r.debet > 0 ? r.debet.toLocaleString('id-ID', { minimumFractionDigits: 2 }) : '-'}
+                    ${r.debet > 0 ? r.debet.toLocaleString(locale, { minimumFractionDigits: 2 }) : '-'}
                 </td>
                 <td style="color: ${r.credit > 0 ? '#6ee7b7' : '#6b7280'}">
-                    ${r.credit > 0 ? r.credit.toLocaleString('id-ID', { minimumFractionDigits: 2 }) : '-'}
+                    ${r.credit > 0 ? r.credit.toLocaleString(locale, { minimumFractionDigits: 2 }) : '-'}
                 </td>
                 <td style="font-weight: 600;">
-                    ${r.calculatedSaldo > 0 ? r.calculatedSaldo.toLocaleString('id-ID', { minimumFractionDigits: 2 }) : '-'}
+                    ${r.calculatedSaldo > 0 ? r.calculatedSaldo.toLocaleString(locale, { minimumFractionDigits: 2 }) : '-'}
                 </td>
             </tr>
         `).join('');
     }
 
-    if (previewTitle) previewTitle.innerText = `Preview Transaksi (${currentBank.toUpperCase()})`;
-    if (previewCount) previewCount.innerText = `${records.length} transaksi`;
+    if (previewTitle) previewTitle.innerText = t('preview_title', { bank: currentBank.toUpperCase() });
+    if (previewCount) previewCount.innerText = t('preview_count', { count: records.length });
     if (previewSection) previewSection.style.display = 'block';
 }
 
@@ -489,14 +496,22 @@ function downloadOdooStatement() {
     const baseName = selectedFile ? selectedFile.name.replace(/\.[^/.]+$/, "") : `${currentBank}_statement`;
     const outName = `${baseName}_odoo.xlsx`;
     XLSX.writeFile(wb, outName);
-    showStatus(`Berhasil mengunduh format Odoo: ${outName}`, "success");
+    showStatus('status_download_odoo', 'success', { filename: outName });
 }
 
 function downloadMutasiTable() {
     if (!currentStatementData || !currentStatementData.records) return;
 
     const excelRows = [
-        ["No", "Tanggal", "Keterangan", "Debet", "Credit", "D/C", "Saldo"]
+        [
+            t('export_col_no'),
+            t('export_col_date'),
+            t('export_col_desc'),
+            t('export_col_debit'),
+            t('export_col_credit'),
+            t('export_col_dc'),
+            t('export_col_balance')
+        ]
     ];
 
     for (let r of currentStatementData.records) {
@@ -513,10 +528,10 @@ function downloadMutasiTable() {
 
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(excelRows);
-    XLSX.utils.book_append_sheet(wb, ws, "Mutasi Rekening");
+    XLSX.utils.book_append_sheet(wb, ws, t('export_sheet_mutasi'));
 
     const baseName = selectedFile ? selectedFile.name.replace(/\.[^/.]+$/, "") : `${currentBank}_statement`;
-    const outName = `${baseName}_mutasi_lengkap.xlsx`;
+    const outName = `${baseName}${t('export_suffix_mutasi')}`;
     XLSX.writeFile(wb, outName);
-    showStatus(`Berhasil mengunduh Tabel Mutasi Lengkap: ${outName}`, "success");
+    showStatus('status_download_mutasi', 'success', { filename: outName });
 }
