@@ -150,7 +150,7 @@ const BSIParser = {
      */
     parseFromRawData(rawData, metadata = {}) {
         if (!rawData || rawData.length < 2) {
-            throw new Error("Tabel mutasi BSI tidak memiliki baris data yang cukup.");
+            throw new Error(window.I18N ? window.I18N.t('err_bsi_insufficient') : "BSI mutation table does not have enough data rows.");
         }
 
         let nama = metadata.nama || "";
@@ -188,7 +188,7 @@ const BSIParser = {
         }
 
         if (headerRowIdx === -1) {
-            throw new Error("Header tabel mutasi BSI tidak ditemukan (kolom Waktu Transaksi / Deskripsi).");
+            throw new Error(window.I18N ? window.I18N.t('err_bsi_header_missing') : "BSI mutation table header not found (Waktu Transaksi / Deskripsi columns).");
         }
 
         const records = [];

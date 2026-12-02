@@ -62,7 +62,7 @@ const BRIParser = {
             : { rows: csvContent.split(/\r?\n/).map(l => l.split(';')) };
 
         if (!parsed.rows || parsed.rows.length < 2) {
-            throw new Error("File CSV Bank BRI tidak memiliki baris data yang cukup.");
+            throw new Error(window.I18N ? window.I18N.t('err_bri_csv_insufficient') : "Bank BRI CSV file does not have enough data rows.");
         }
 
         return this.parseFromRows(parsed.rows);
@@ -77,7 +77,7 @@ const BRIParser = {
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
         if (!rows || rows.length < 2) {
-            throw new Error("File Excel Bank BRI tidak memiliki baris data yang cukup.");
+            throw new Error(window.I18N ? window.I18N.t('err_bri_excel_insufficient') : "Bank BRI Excel file does not have enough data rows.");
         }
 
         return this.parseFromRows(rows);
@@ -119,7 +119,7 @@ const BRIParser = {
 
         // Validasi Format Header
         if (headerRowIdx === -1) {
-            throw new Error("Format kolom Bank BRI tidak dikenali. Pastikan file memiliki kolom Tanggal (TGL_TRAN), Keterangan (DESK_TRAN / REMARK_CUSTOM), dan Mutasi Debet/Kredit.");
+            throw new Error(window.I18N ? window.I18N.t('err_bri_columns_unknown') : "Unrecognized Bank BRI column format. Ensure the file has Date (TGL_TRAN), Description (DESK_TRAN / REMARK_CUSTOM), and Debit/Credit Mutation columns.");
         }
 
         const records = [];
@@ -171,7 +171,7 @@ const BRIParser = {
         }
 
         if (records.length === 0) {
-            throw new Error("Tidak ditemukan transaksi valid pada file Bank BRI ini. Periksa apakah baris data kosong.");
+            throw new Error(window.I18N ? window.I18N.t('err_bri_no_transactions') : "No valid transactions found in this Bank BRI file. Check whether the data rows are empty.");
         }
 
         return {

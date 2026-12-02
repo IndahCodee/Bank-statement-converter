@@ -1,7 +1,7 @@
 {
   "name": "Bank Statement Converter to Odoo",
   "short_name": "BankConverter",
-  "description": "Konversi mutasi rekening Bank Mandiri, BCA, BRI, dan BSI ke format Odoo Accounting & Excel.",
+  "description": "Convert Mandiri, BCA, BRI, and BSI bank statements to Odoo Accounting & Excel formats.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0f19",

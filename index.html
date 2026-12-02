@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -7,11 +7,11 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
     <!-- Primary Meta Tags -->
-    <title>Bank Statement Converter ke Odoo &amp; Excel | BCA, Mandiri, BRI, BSI</title>
-    <meta name="title" content="Bank Statement Converter ke Odoo &amp; Excel | BCA, Mandiri, BRI, BSI">
-    <meta name="description" content="Aplikasi konversi mutasi rekening koran bank (BCA PDF, Mandiri CSV/XLSX, BRI CSV/XLSX, BSI) ke format Odoo Accounting &amp; Excel. 100% Client-Side, aman, dan tanpa server backend.">
+    <title>Bank Statement Converter to Odoo &amp; Excel | BCA, Mandiri, BRI, BSI</title>
+    <meta name="title" content="Bank Statement Converter to Odoo &amp; Excel | BCA, Mandiri, BRI, BSI">
+    <meta name="description" content="Convert bank statements (BCA PDF, Mandiri CSV/XLSX, BRI CSV/XLSX, BSI) into Odoo Accounting &amp; Excel formats. 100% Client-Side, secure, and no backend server.">
     <meta name="keywords" content="bank statement converter, convert rekening koran bca pdf ke excel, mutasi bank odoo, mandiri kopra csv to odoo, bri qlola csv to odoo, bsi net banking to excel, odoo accounting import statement, bank reconciliation indonesia">
-    <meta name="author" content="Imam Wahyudi dan Indah Tri Hartini">
+    <meta name="author" content="Imam Wahyudi and Indah Tri Hartini">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="theme-color" content="#0b0f19">
 
@@ -27,17 +27,17 @@
     <!-- Open Graph / Facebook / LinkedIn -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://bankparsen.vercel.app/">
-    <meta property="og:title" content="Bank Statement Converter ke Odoo &amp; Excel | BCA, Mandiri, BRI, BSI">
-    <meta property="og:description" content="Konversi mutasi rekening bank menjadi format siap upload Odoo Accounting &amp; Excel Audit. 100% Client-Side dan Zero Data Transmission.">
+    <meta property="og:title" content="Bank Statement Converter to Odoo &amp; Excel | BCA, Mandiri, BRI, BSI">
+    <meta property="og:description" content="Convert bank statements into Odoo Accounting &amp; Excel Audit import-ready formats. 100% Client-Side and Zero Data Transmission.">
     <meta property="og:image" content="https://bankparsen.vercel.app/public/Mandiri.png">
     <meta property="og:site_name" content="Bank Statement Converter">
-    <meta property="og:locale" content="id_ID">
+    <meta property="og:locale" content="en_US">
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://bankparsen.vercel.app/">
-    <meta name="twitter:title" content="Bank Statement Converter ke Odoo &amp; Excel">
-    <meta name="twitter:description" content="Konversi mutasi rekening bank menjadi format siap upload Odoo Accounting &amp; Excel Audit. 100% Client-Side.">
+    <meta name="twitter:title" content="Bank Statement Converter to Odoo &amp; Excel">
+    <meta name="twitter:description" content="Convert bank statements into Odoo Accounting &amp; Excel Audit import-ready formats. 100% Client-Side.">
     <meta name="twitter:image" content="https://bankparsen.vercel.app/public/Mandiri.png">
 
     <!-- Structured Data (JSON-LD Schema) -->
@@ -47,7 +47,7 @@
       "@type": "WebApplication",
       "name": "Bank Statement Converter to Odoo",
       "url": "https://bankparsen.vercel.app/",
-      "description": "Aplikasi client-side converter rekening koran bank Indonesia (BCA, Mandiri, BRI, BSI) ke format Odoo Accounting dan tabel audit Excel.",
+      "description": "Client-side converter for Indonesian bank statements (BCA, Mandiri, BRI, BSI) into Odoo Accounting and Excel audit table formats.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "All modern browsers (Chrome, Edge, Firefox, Safari)",
       "offers": {
@@ -56,16 +56,16 @@
         "priceCurrency": "IDR"
       },
       "featureList": [
-        "Ekstraksi teks e-statement PDF Bank BCA",
-        "Parser Delimiter CSV Otomatis Bank Mandiri & BRI",
-        "Parser Excel & HTML-as-XLS Bank BSI",
-        "Ekspor format Odoo Bank Statement (.xlsx)",
-        "Ekspor format Tabel Mutasi Lengkap dengan Running Balance",
+        "Bank BCA PDF e-statement text extraction",
+        "Automatic CSV delimiter parser for Bank Mandiri & BRI",
+        "Excel & HTML-as-XLS parser for Bank BSI",
+        "Export to Odoo Bank Statement format (.xlsx)",
+        "Export to Full Statement Table with Running Balance",
         "100% Client-Side Zero Knowledge Privacy"
       ],
       "creator": {
         "@type": "Person",
-        "name": "Imam Wahyudi dan Indah Tri Hartini"
+        "name": "Imam Wahyudi and Indah Tri Hartini"
       }
     }
     </script>
@@ -89,6 +89,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 
     <!-- Deferred Internal Application Scripts -->
+    <script src="src/js/i18n.js" defer></script>
     <script src="src/js/csv-utils.js" defer></script>
     <script src="src/js/mandiri-parser.js" defer></script>
     <script src="src/js/bca-parser.js" defer></script>
@@ -100,14 +101,19 @@
 <body>
 
     <main class="container">
+        <div class="lang-switcher" role="group" aria-label="Language selector" data-i18n-aria="aria_lang_switcher">
+            <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+
         <header class="header-section">
-            <span class="header-tag">Client-Side Multi-Bank Converter</span>
-            <h1>Bank Statement Converter</h1>
-            <p class="subtitle">Konversi mutasi rekening Bank Mandiri, BCA, BRI, dan BSI menjadi format siap impor Odoo Accounting &amp; Excel Audit</p>
+            <span class="header-tag" data-i18n="header_tag">Client-Side Multi-Bank Converter</span>
+            <h1 data-i18n="header_title">Bank Statement Converter</h1>
+            <p class="subtitle" data-i18n="header_subtitle">Convert Mandiri, BCA, BRI, and BSI bank statements into Odoo Accounting &amp; Excel Audit import-ready formats</p>
         </header>
 
         <!-- 4 Bank Tab Selector -->
-        <nav class="tabs-nav" aria-label="Pilih Bank">
+        <nav class="tabs-nav" aria-label="Select Bank" data-i18n-aria="aria_select_bank">
             <button id="tabMANDIRI" class="tab-btn active mandiri-tab" type="button" aria-label="Bank Mandiri" onclick="switchBank('mandiri')">
                 <img src="public/Mandiri.png" alt="Logo Bank Mandiri" class="tab-logo" width="28" height="28" decoding="async" onerror="this.style.display='none'">
                 <span>Mandiri</span>
@@ -131,21 +137,21 @@
         </nav>
 
         <!-- Upload Area -->
-        <section class="upload-area" id="dropZone" role="button" tabindex="0" aria-label="Area unggah file mutasi bank" onclick="document.getElementById('fileInput').click();">
+        <section class="upload-area" id="dropZone" role="button" tabindex="0" aria-label="Bank statement file upload area" data-i18n-aria="aria_upload_area" onclick="document.getElementById('fileInput').click();">
             <span class="upload-icon" aria-hidden="true">📄</span>
-            <span class="file-label" id="uploadLabel">Pilih atau Seret File Rekening Koran Mandiri</span>
-            <span class="file-sublabel" id="uploadSublabel">Format: .csv</span>
+            <span class="file-label" id="uploadLabel">Select or Drag Mandiri Bank Statement File</span>
+            <span class="file-sublabel" id="uploadSublabel">Format: .csv / .xlsx / .xls</span>
             <div class="file-name" id="fileNameDisplay" style="display: none;"></div>
-            <input type="file" id="fileInput" accept=".csv, .xlsx, .xls" aria-label="Input berkas rekening koran" onchange="handleFileSelect(event)">
+            <input type="file" id="fileInput" accept=".csv, .xlsx, .xls" aria-label="Bank statement file input" data-i18n-aria="aria_file_input" onchange="handleFileSelect(event)">
         </section>
 
         <!-- Action Buttons (Unified Dual Export for All Banks) -->
-        <section class="btn-group" aria-label="Aksi Ekspor Berkas">
-            <button id="downloadOdooBtn" class="btn" type="button" disabled>
+        <section class="btn-group" aria-label="File Export Actions" data-i18n-aria="aria_export_actions">
+            <button id="downloadOdooBtn" class="btn" type="button" disabled data-i18n="btn_download_odoo">
                 Download Odoo Statement (.xlsx)
             </button>
-            <button id="downloadMutasiBtn" class="btn btn-secondary" type="button" disabled>
-                Download Tabel Mutasi Lengkap (.xlsx)
+            <button id="downloadMutasiBtn" class="btn btn-secondary" type="button" disabled data-i18n="btn_download_mutasi">
+                Download Full Statement Table (.xlsx)
             </button>
         </section>
 
@@ -153,36 +159,36 @@
         <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
 
         <!-- Account Info Card -->
-        <section id="accountCard" class="account-card" aria-label="Informasi Rekening">
+        <section id="accountCard" class="account-card" aria-label="Account Information" data-i18n-aria="aria_account_info">
             <div class="account-grid">
                 <div class="meta-item">
-                    <span class="meta-label">Bank</span>
+                    <span class="meta-label" data-i18n="meta_bank_label">Bank</span>
                     <span class="meta-value" id="metaBank">-</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">Nama Rekening</span>
+                    <span class="meta-label" data-i18n="meta_name_label">Account Name</span>
                     <span class="meta-value" id="metaNama">-</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">No. Rekening</span>
+                    <span class="meta-label" data-i18n="meta_acc_no_label">Account Number</span>
                     <span class="meta-value" id="metaNoRek">-</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">Periode Mutasi</span>
+                    <span class="meta-label" data-i18n="meta_period_label">Statement Period</span>
                     <span class="meta-value" id="metaPeriode">-</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">Integritas Data</span>
+                    <span class="meta-label" data-i18n="meta_integrity_label">Data Integrity</span>
                     <span class="meta-value success" id="metaIntegrity">OK</span>
                 </div>
             </div>
         </section>
 
         <!-- Interactive Data Preview -->
-        <section id="previewSection" class="preview-section" aria-label="Pratinjau Data Transaksi">
+        <section id="previewSection" class="preview-section" aria-label="Transaction Data Preview" data-i18n-aria="aria_preview">
             <div class="preview-header">
-                <span class="preview-title" id="previewTitle">Preview Transaksi</span>
-                <span class="preview-count" id="previewCount">0 baris</span>
+                <span class="preview-title" id="previewTitle">Transaction Preview</span>
+                <span class="preview-count" id="previewCount">0 rows</span>
             </div>
             <div class="table-wrapper">
                 <table id="previewTable">
@@ -195,17 +201,17 @@
         </section>
 
         <!-- Rules / Guidance Card -->
-        <section class="rules-card" id="rulesCard" aria-label="Panduan Format Berkas">
-            <strong id="rulesTitle">Keterangan Format File Bank Mandiri:</strong>
+        <section class="rules-card" id="rulesCard" aria-label="File Format Guide" data-i18n-aria="aria_rules">
+            <strong id="rulesTitle">Bank Mandiri File Format Notes:</strong>
             <ul id="rulesList">
-                <li>Mendukung file <code>.csv</code> asli unduhan Kopra / Mandiri Online.</li>
-                <li>Kolom otomatis terdeteksi: <code>PostDate/Date</code>, <code>Remarks/Keterangan</code>, <code>Credit</code>, <code>Debit</code>.</li>
-                <li>Mendukung ekspor ke <b>Odoo Clean (.xlsx)</b> dan <b>Tabel Mutasi Lengkap (.xlsx)</b>.</li>
+                <li>Supports original <code>.csv</code> / Excel files downloaded from Kopra / Mandiri Online.</li>
+                <li>Auto-detected columns: <code>PostDate/Date</code>, <code>Remarks/Keterangan</code>, <code>Credit</code>, <code>Debit</code>.</li>
+                <li>Supports export to <b>Odoo Clean (.xlsx)</b> and <b>Full Statement Table (.xlsx)</b>.</li>
             </ul>
         </section>
 
         <footer class="footer-credit">
-            <p>&copy; 2026 Imam Wahyudi dan Indah Tri Hartini &bull; 100% Client-Side Processing &bull; Zero Server Data Storage</p>
+            <p data-i18n-html="footer_credit_html">&copy; 2026 Imam Wahyudi and Indah Tri Hartini &bull; 100% Client-Side Processing &bull; Zero Server Data Storage</p>
         </footer>
     </main>
 

@@ -64,6 +64,41 @@ body {
     margin-bottom: 24px;
 }
 
+.lang-switcher {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    display: inline-flex;
+    gap: 2px;
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 3px;
+    z-index: 5;
+}
+
+.lang-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.4px;
+}
+
+.lang-btn:hover {
+    color: #ffffff;
+}
+
+.lang-btn.active {
+    background: var(--accent-color);
+    color: #ffffff;
+}
+
 .header-tag {
     display: inline-block;
     background: rgba(99, 102, 241, 0.15);
@@ -533,6 +568,14 @@ tr:hover td {
 
     .header-section {
         margin-bottom: 18px;
+    }
+
+    .lang-switcher {
+        position: static;
+        margin-left: auto;
+        margin-bottom: 10px;
+        display: flex;
+        width: fit-content;
     }
 
     .header-section h1 {
