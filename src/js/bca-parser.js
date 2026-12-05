@@ -19,7 +19,7 @@ const BCAParser = {
      */
     async extractTextFromPDF(arrayBuffer) {
         if (typeof pdfjsLib === 'undefined') {
-            throw new Error("Library PDF.js belum dimuat. Pastikan koneksi internet aktif untuk memuat library.");
+            throw new Error("PDF.js has not loaded yet. Check your internet connection so the PDF reader can load.");
         }
 
         const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });

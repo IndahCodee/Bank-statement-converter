@@ -1,149 +1,156 @@
 # Bank Statement Converter
 
-Aplikasi parser rekening koran perbankan Indonesia (**Bank Mandiri**, **Bank Central Asia / BCA**, **Bank Rakyat Indonesia / BRI**, dan **Bank Syariah Indonesia / BSI**) berbasis *client-side* untuk mengonversi data mutasi transaksi langsung ke format standar **Odoo Bank Statement** dan lembar kerja audit Excel.
+A client-side tool that turns Indonesian bank statements (**Bank Mandiri**, **Bank Central Asia / BCA**, **Bank Rakyat Indonesia / BRI** and **Bank Syariah Indonesia / BSI**) into an **Odoo Bank Statement** import file and a full Excel transaction table for review and audit.
+
+> **Less reformatting. More reconciling.** Four banks, two clean Excel exports, and not a single byte uploaded.
 
 ---
 
-## Ringkasan Eksekutif
+## Why it exists
 
-Proses rekonsiliasi akuntansi perusahaan kerap menghadapi kendala akibat format laporan mutasi rekening yang beragam dari setiap bank—mulai dari variasi pemisah delimiter CSV (koma, titik koma, tab), line-ending dari berbagai OS (Windows, Macintosh, Unix), dokumen PDF digital bertingkat, hingga berkas ekspor web HTML yang dinamai `.xls`. Mengonversi data tersebut ke dalam sistem ERP seperti Odoo Accounting sering kali menuntut input manual atau penggunaan aplikasi pihak ketiga yang berisiko terhadap kerahasiaan data.
+Every bank exports statements differently: CSV files with different separators (comma, semicolon, tab), line endings from different operating systems (Windows, classic Mac, Unix), multi-line digital PDFs, and web exports that are really HTML tables saved as `.xls`. Getting that data into an ERP such as Odoo Accounting usually means manual retyping, or uploading confidential statements to a third-party service.
 
-**Bank Statement Converter** menghadirkan solusi otomasi konversi yang berjalan sepenuhnya di sisi peramban (*browser-native*). Seluruh proses parsing dieksekusi 100% di dalam memori RAM komputer pengguna tanpa melibatkan pengiriman file ke server luar, memastikan kepatuhan penuh terhadap standar privasi dan keamanan data finansial.
-
----
-
-## Arsitektur Sistem & Alur Kerja
-
-![Alur Kerja Bank Statement Converter](public/workflow.svg)
+**Bank Statement Converter** does the whole conversion inside the browser. Files are parsed in your computer's memory and are never sent to a server, so financial data stays private.
 
 ---
 
-## Keunggulan & Kemampuan Utama
+## Architecture and workflow
 
-### 1. Arsitektur Client-Side Tanpa Pengiriman Data (Zero-Knowledge)
-* Seluruh proses parsing, manipulasi teks, dan pembuatan file Excel berjalan langsung di dalam peramban web lokal.
-* Tidak ada data mutasi rekening, nomor rekening, atau informasi nasabah yang dikirim ke server eksternal, API, maupun database luar.
-* Dapat digunakan sepenuhnya secara *offline* setelah halaman dimuat.
-
-### 2. Universal CSV Engine (Macintosh, MS-DOS, BOM-Cleaner)
-* Otomatis mendeteksi pemisah kolom (*delimiter*): titik koma (`;`), koma (`,`), tab (`\t`), atau pipe (`|`).
-* Kompatibel dengan semua jenis pemisah baris (*line endings*): `\r\n` (Windows/DOS), `\n` (Unix/Linux), dan `\r` (Macintosh klasik).
-* Otomatis membersihkan karakter *Byte Order Mark* UTF-8 (`\uFEFF`) hasil ekspor Microsoft Excel.
-
-### 3. Ekstraksi Vektor PDF Asli (BCA)
-* Membaca file PDF e-statement BCA secara langsung menggunakan mesin pemroses PDF.js di memori peramban.
-* Menghilangkan kebutuhan konversi manual PDF ke TXT menggunakan Foxit Reader atau software desktop lainnya.
-* Menjaga urutan data transaksi secara presisi melalui pengelompokan koordinat geometri teks ($X$ dan $Y$).
-
-### 4. Dukungan Format Ganda (CSV, XLSX, dan HTML-as-XLS)
-* **Bank Mandiri & BRI**: Menerima langsung file `.csv` maupun file Excel asli `.xlsx / .xls` tanpa perlu konversi manual sebelum unggah.
-* **Bank BSI**: Mendukung file binary `.xlsx` murni serta file `.xls` berbasis tabel HTML bawaan web export BSI Net Banking tanpa pesan *crash* atau *Invalid HTML*.
-
-### 5. Validasi Struktur Kolom & Pesan Kesalahan Informatif
-* Sistem memvalidasi keberadaan kolom wajib (Tanggal, Deskripsi/Remarks, Debit, Credit) pada berkas yang diunggah.
-* Jika format kolom rusak atau tidak sesuai dengan bank yang dipilih, sistem langsung menampilkan pemberitahuan spesifik yang memandu pengguna mengenai kolom apa yang kurang.
-
-### 6. Penggabungan Catatan Transaksi Bertingkat (Multiline)
-* Menggabungkan otomatis informasi transaksi multi-baris (jenis mutasi, kode referensi transfer, berita acara, serta nama pengirim/penerima) menjadi satu deskripsi yang utuh.
-* Mengklasifikasikan transaksi **Debet (DB)** sebagai arus kas keluar bernilai negatif dan **Credit (CR)** sebagai arus kas masuk bernilai positif.
-
-### 7. Rekonsiliasi Saldo & Validasi Integritas Data
-* Menghitung saldo berjalan secara otomatis baris demi baris dan mencocokkannya dengan saldo tercetak pada rekening koran.
-* Memberikan indikator peringatan visual apabila ditemukan ketidaksesuaian saldo atau potensi transaksi yang terlewat.
-
-### 8. Mesin Ekspor Ganda Standar Excel (.xlsx)
-* **Odoo Bank Statement (.xlsx)**: Berisi 4 kolom standar (`Date`, `Label`, `Partner`, `Amount`) yang siap diimpor langsung ke modul Accounting Odoo.
-* **Tabel Mutasi Lengkap (.xlsx)**: Menyajikan seluruh kolom transaksi, klasifikasi debet/kredit terpisah, serta riwayat saldo berjalan untuk keperluan audit internal.
+![Bank Statement Converter workflow](public/workflow.svg)
 
 ---
 
-## Bank yang Didukung & Format Input
+## Key advantages
 
-| Institusi Perbankan | Format Input yang Diterima | Kanal Unduhan | Karakteristik Pemrosesan |
+### 1. Private by design (zero uploads)
+* Parsing, text clean-up and Excel generation all run in your local browser.
+* No statement, account number or customer detail is sent to an external server, API or database.
+* Works fully offline once the page has loaded.
+
+### 2. Reads the original BCA PDF
+* BCA e-statement PDFs are read directly with PDF.js in the browser.
+* No detour through a PDF-to-text converter or desktop software.
+* Transactions keep their exact order because text is grouped by its X and Y position on the page.
+
+### 3. Universal CSV engine
+* Detects the column separator automatically: semicolon (`;`), comma (`,`), tab (`\t`) or pipe (`|`).
+* Handles every line ending: `\r\n` (Windows/DOS), `\n` (Unix/Linux) and `\r` (classic Mac).
+* Removes the UTF-8 byte-order mark (`﻿`) that Microsoft Excel adds, so headers are never misread.
+
+### 4. Accepts the file you already have
+* **Bank Mandiri and BRI**: original `.csv` files or native Excel `.xlsx / .xls`, with no conversion before upload.
+* **BSI**: true binary `.xlsx` as well as the HTML-table `.xls` exported by BSI Net Banking, without crashes or "invalid HTML" errors.
+
+### 5. One transaction, one clear line
+* Multi-line transaction details (transaction type, transfer reference, remark, sender or recipient name) are merged into one complete description.
+* **Debits (DB)** become negative amounts and **credits (CR)** positive amounts, the way Odoo expects them.
+
+### 6. A balance check you can trust (BCA)
+* On BCA statements, the running balance is rebuilt line by line and compared with the printed balance.
+* Any gap is flagged before export, so a missed transaction shows up now rather than at the audit.
+* For the other banks, the balance printed in the file is carried into the export.
+
+### 7. Errors that tell you what to fix
+* Required columns (date, description, debit, credit) are checked as soon as the file is read.
+* If the layout is wrong or the file belongs to a different bank, the message names what is missing.
+
+### 8. Two Excel exports from one upload
+* **Odoo statement (.xlsx)**: exactly the four standard columns (`Date`, `Label`, `Partner`, `Amount`), ready to import into Odoo Accounting.
+* **Full transaction table (.xlsx)**: every transaction with separate debit and credit, D/C type and running balance, for review and internal audit.
+* A preview of the account details and transactions is shown before you download.
+
+---
+
+## Supported banks and input formats
+
+| Bank | Accepted input | Download channel | How it's processed |
 | :--- | :---: | :--- | :--- |
-| **Bank Mandiri** | `.csv`, `.xlsx`, `.xls` | Kopra Mandiri / Mandiri Online | Deteksi otomatis variasi header kolom (`PostDate`, `Remarks`, `Debit`, `Credit`, `Balance`). Mendukung file CSV maupun Excel asli. |
-| **Bank Central Asia (BCA)** | `.pdf` | KlikBCA Bisnis / E-Statement Rekening Giro & Tabungan | Ekstraksi langsung dari vektor PDF digital, rekonstruksi berita transfer multiline, resolusi tahun otomatis. |
-| **Bank BRI** | `.csv`, `.xlsx`, `.xls` | CMS BRI / QLola / BRImo | Normalisasi kolom `TGL_TRAN`, `DESK_TRAN`, `REMARK_CUSTOM`, `MUTASI_DEBET`, `MUTASI_KREDIT`, dan `SALDO_AKHIR_MUTASI`. |
-| **Bank Syariah Indonesia (BSI)** | `.xlsx`, `.xls` | BSI Net Banking / CMS Giro Wadiah | Ekstraksi metadata rekening, pemilik rekening, dan matriks transaksi multi-kolom. Mendukung format binary `.xlsx` dan `.xls` (HTML table export). |
+| **Bank Mandiri** | `.csv`, `.xlsx`, `.xls` | Kopra Mandiri / Mandiri Online | Detects the different header names (`PostDate`, `Remarks`, `Debit`, `Credit`, `Balance`) in CSV and Excel files. |
+| **Bank Central Asia (BCA)** | `.pdf` | KlikBCA Bisnis / e-statement (current and savings accounts) | Reads the digital PDF directly, rebuilds multi-line transfer notes, infers the year from the statement period and checks every running balance. |
+| **Bank BRI** | `.csv`, `.xlsx`, `.xls` | CMS BRI / QLola / BRImo | Normalises `TGL_TRAN`, `DESK_TRAN`, `REMARK_CUSTOM`, `MUTASI_DEBET`, `MUTASI_KREDIT` and `SALDO_AKHIR_MUTASI`. |
+| **Bank Syariah Indonesia (BSI)** | `.xlsx`, `.xls` | BSI Net Banking / CMS Giro Wadiah | Extracts account number, holder and period, then the multi-column transaction table, from binary `.xlsx` or the HTML-table `.xls` export. |
 
 ---
 
-## Skema Integrasi Odoo Accounting
+## Odoo Accounting import schema
 
-File **Odoo Statement (.xlsx)** yang dihasilkan mengikuti spesifikasi resmi impor mutasi bank pada Odoo Accounting:
+The **Odoo statement (.xlsx)** follows Odoo Accounting's bank statement import layout:
 
-| Kolom Odoo | Tipe Data | Logika Transformasi | Contoh Hasil |
+| Odoo column | Data type | Transformation | Example |
 | :--- | :--- | :--- | :--- |
-| **Date** | `YYYY-MM-DD` | Format ISO-8601 yang menggabungkan tanggal transaksi dengan tahun periode rekening. | `2026-02-01` |
-| **Label** | `String` | Gabungan jenis mutasi, kode transaksi, berita/keterangan transfer, dan nama rekening lawan. | `TRSF E-BANKING CR 0102/FTSCY/WS95031 karpet mesjid IBNU JAYA IRIANTO` |
-| **Partner** | `String` | Entitas rekanan (dapat diisi otomatis atau disesuaikan dengan aturan rekonsiliasi Odoo). | *(Opsional)* |
-| **Amount** | `Numeric` | Nilai numerik standar desimal; **Positif** untuk Kredit (CR) dan **Negatif** untuk Debet (DB). | `200856.00` / `-50000.00` |
+| **Date** | `YYYY-MM-DD` | ISO-8601 date, combining the transaction day with the statement year. | `2026-02-01` |
+| **Label** | `String` | Transaction type, reference, transfer note and counterparty name in one line. | `TRSF E-BANKING CR 0102/FTSCY/WS95031 karpet mesjid IBNU JAYA IRIANTO` |
+| **Partner** | `String` | Left empty, for Odoo's reconciliation rules or manual matching. | *(optional)* |
+| **Amount** | `Numeric` | Decimal number; **positive** for credits (CR), **negative** for debits (DB). | `200856.00` / `-50000.00` |
+
+The **full transaction table (.xlsx)** contains the columns `No.`, `Date`, `Description`, `Debit`, `Credit`, `D/C` and `Balance`.
 
 ---
 
-## Struktur Direktori Proyek
+## Project structure
 
 ```text
 Bank-statement-converter/
-├── index.html                # Antarmuka utama aplikasi
-├── LICENSE                   # Lisensi open-source MIT
-├── .gitignore                # Pengecualian berkas sensitif dan repositori
+├── index.html                # Application page
+├── LICENSE                   # MIT licence
+├── .gitignore
 ├── public/
-│   ├── BCA.png               # Aset logo perbankan
+│   ├── BCA.png               # Bank logos
 │   ├── Mandiri.png
 │   ├── BRI.png
 │   ├── BSI.png
-│   └── workflow.svg          # Diagram visual alur kerja dan arsitektur
+│   ├── workflow.svg          # Workflow and architecture diagram
+│   └── fonts/                # Latin Modern Roman (GUST Font License) for the classic look
 ├── src/
 │   ├── css/
-│   │   └── style.css         # Desain antarmuka dan sistem layout
+│   │   └── style.css         # Classic editorial theme, light and "cocoa" dark mode
 │   └── js/
-│       ├── app.js            # Pengontrol utama dan router berkas
-│       ├── csv-utils.js      # Engine normalisasi CSV universal (delimiter & line endings)
-│       ├── bca-parser.js     # Mesin parsing PDF dan normalisasi data BCA
-│       ├── mandiri-parser.js # Mesin parsing CSV & XLSX Bank Mandiri
-│       ├── bri-parser.js     # Mesin parsing CSV & XLSX Bank BRI
-│       └── bsi-parser.js     # Mesin parsing Excel & HTML-as-XLS Bank BSI
-└── README.md                 # Dokumentasi teknis proyek
+│       ├── app.js            # Converter controller and file router
+│       ├── ui.js             # Theme switch, mobile menu, scroll progress
+│       ├── csv-utils.js      # Universal CSV normaliser (separators and line endings)
+│       ├── bca-parser.js     # BCA PDF parser
+│       ├── mandiri-parser.js # Bank Mandiri CSV & XLSX parser
+│       ├── bri-parser.js     # BRI CSV & XLSX parser
+│       └── bsi-parser.js     # BSI Excel & HTML-as-XLS parser
+└── README.md
 ```
 
 ---
 
-## Panduan Penggunaan & Deployment
+## Running and deploying
 
-Aplikasi ini tidak memerlukan proses *build* atau kompilasi khusus dan dapat langsung dijalankan pada berbagai lingkungan.
+No build step or compilation is needed.
 
-### Opsi 1: Buka Langsung (Tanpa Instalasi / Server)
-Cukup **klik ganda (double-click) file `index.html`** pada File Explorer di komputer Anda, atau seret file tersebut ke peramban web pilihan Anda (Google Chrome, Microsoft Edge, Mozilla Firefox, Safari). Tidak memerlukan instalasi Node.js, Python, ataupun perintah terminal.
+### Option 1: open it directly
+Double-click `index.html`, or drag it into Chrome, Edge, Firefox or Safari. No Node.js, Python or terminal required. (An internet connection is needed the first time so the SheetJS and PDF.js libraries can load.)
 
-### Opsi 2: Menjalankan via Local Server (Opsional)
-Jika ingin menjalankan menggunakan protokol HTTP lokal:
+### Option 2: local server (optional)
 
 ```bash
-# Menggunakan Python
+# Python
 python -m http.server
 
-# Menggunakan Node.js
+# Node.js
 npx serve .
 ```
 
-### Opsi 3: Deployment Static Hosting
-Dapat di-deploy secara langsung ke platform penyedia web statis:
-* **GitHub Pages** (Aktifkan melalui menu Settings repositori)
+### Option 3: static hosting
+Deploy as-is to:
+* **GitHub Pages** (a workflow is included in `.github/workflows/deploy-pages.yml`)
 * **Vercel** / **Netlify** / **Cloudflare Pages**
 * **Nginx** / **Apache** / **AWS S3**
 
 ---
 
-## Keamanan & Kerahasiaan Data
+## Security and confidentiality
 
-Data rekening koran merupakan informasi bisnis dan personal yang bersifat rahasia. Aplikasi ini menjamin keamanan informasi melalui:
-1. **Pemrosesan Lokal Eksklusif**: File mutasi tidak pernah keluar dari perangkat pengguna.
-2. **Penyimpanan Memori Volatil**: Data hanya diproses sementara dalam variabel RAM peramban selama tab dibuka dan tidak disimpan secara permanen.
-3. **Tanpa Pelacakan**: Bebas dari skrip analitik, telemetri, atau pelacak pihak ketiga.
+Bank statements are confidential business and personal information. The tool protects them by:
+1. **Processing on your device only.** Statement files never leave your computer.
+2. **Holding data in memory only.** Data lives in the open browser tab and is not stored permanently.
+3. **No tracking.** No analytics, telemetry or third-party tracking scripts.
 
 ---
 
-## Lisensi
+## Licence
 
-Proyek ini dilisensikan di bawah [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). The Latin Modern Roman fonts in `public/fonts/` are distributed under the GUST Font License (see `public/fonts/GUST-FONT-LICENSE.txt`).

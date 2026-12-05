@@ -1,138 +1,405 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bank Statement Converter to Odoo / Excel</title>
-    <!-- Library SheetJS untuk Ekspor & Baca Excel .xlsx -->
+    <title>Bank Statement Converter — Odoo-ready files, straight from your browser</title>
+    <meta name="description" content="Convert Mandiri, BCA, BRI and BSI bank statements into Odoo-ready and full Excel transaction files. Everything runs in your browser; no file ever leaves your computer.">
+    <meta name="theme-color" content="#f8f2eb">
+    <link rel="stylesheet" href="src/css/style.css">
+    <script>
+        try { if (localStorage.getItem('bsc-theme') === 'cocoa') document.documentElement.setAttribute('data-theme', 'cocoa'); } catch (e) {}
+    </script>
+    <!-- SheetJS: reads and writes Excel (.xlsx) files -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <!-- Library PDF.js untuk Ekstraksi PDF BCA Client-Side -->
+    <!-- PDF.js: reads BCA PDF statements in the browser -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         if (typeof pdfjsLib !== 'undefined') {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
     </script>
-    <!-- Google Font Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="src/css/style.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#converter">Skip to the converter</a>
+    <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
 
-    <div class="container">
-        <div class="header-section">
-            <span class="header-tag">Client-Side Multi-Bank Converter</span>
-            <h1>Bank Statement Converter</h1>
-            <p class="subtitle">Konversi mutasi rekening Bank menjadi format Odoo</p>
-        </div>
-
-        <!-- 4 Bank Tab Selector -->
-        <div class="tabs-nav">
-            <button id="tabMANDIRI" class="tab-btn active mandiri-tab" onclick="switchBank('mandiri')">
-                <img src="public/Mandiri.png" alt="Bank Mandiri" class="tab-logo" onerror="this.style.display='none'">
-                <span>Mandiri</span>
-                <span class="tab-badge badge-mandiri">CSV</span>
+    <header class="site-header">
+        <a class="brand" href="#top" aria-label="Bank Statement Converter, back to top">
+            <span class="brand-monogram">b<span>sc</span></span>
+            <span>Bank Statement Converter
+                <span class="brand-sub">STATEMENTS → ODOO &amp; EXCEL</span>
+            </span>
+        </a>
+        <nav id="mainNav" aria-label="Main navigation">
+            <a href="#converter">The converter</a>
+            <a href="#features">The advantages</a>
+            <a href="#banks">The banks</a>
+            <a href="#format">The format</a>
+        </nav>
+        <div class="header-controls">
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to cocoa evening theme">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
             </button>
-            <button id="tabBCA" class="tab-btn bca-tab" onclick="switchBank('bca')">
-                <img src="public/BCA.png" alt="Bank BCA" class="tab-logo" onerror="this.style.display='none'">
-                <span>BCA</span>
-                <span class="tab-badge badge-bca">PDF</span>
-            </button>
-            <button id="tabBRI" class="tab-btn bri-tab" onclick="switchBank('bri')">
-                <img src="public/BRI.png" alt="Bank BRI" class="tab-logo" onerror="this.style.display='none'">
-                <span>BRI</span>
-                <span class="tab-badge badge-bri">CSV</span>
-            </button>
-            <button id="tabBSI" class="tab-btn bsi-tab" onclick="switchBank('bsi')">
-                <img src="public/BSI.png" alt="Bank BSI" class="tab-logo" onerror="this.style.display='none'">
-                <span>BSI</span>
-                <span class="tab-badge badge-bsi">XLSX / XLS</span>
+            <a class="contact-link" href="#converter">Convert now <span>↗</span></a>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+                <span></span><span></span>
             </button>
         </div>
+    </header>
 
-        <!-- Upload Area -->
-        <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click();">
-            <span class="upload-icon">📄</span>
-            <span class="file-label" id="uploadLabel">Pilih atau Seret File Rekening Koran Mandiri</span>
-            <span class="file-sublabel" id="uploadSublabel">Format: .csv</span>
-            <div class="file-name" id="fileNameDisplay" style="display: none;"></div>
-            <input type="file" id="fileInput" accept=".csv, .xlsx, .xls" onchange="handleFileSelect(event)">
-        </div>
+    <main id="top">
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="tiny-flower">✳</span>CLIENT-SIDE · MULTI-BANK · ODOO-READY</p>
+                <h1>Bank statements, <em>reconciled.</em></h1>
+                <p class="hero-role">Four Indonesian banks. Two clean Excel exports.<br>Not a single byte uploaded.</p>
+                <p class="hero-description">Drop in a Mandiri, BCA, BRI or BSI statement and get an Odoo import file and a full transaction table in seconds. The work happens on your own computer, so your account details stay with you.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#converter">Convert a statement <span>↓</span></a>
+                    <a class="text-link" href="#features">See why it's different <span>↘</span></a>
+                </div>
+                <p class="handwritten">Less reformatting. More reconciling.</p>
+            </div>
 
-        <!-- Action Buttons (Unified Dual Export for All Banks) -->
-        <div class="btn-group">
-            <button id="downloadOdooBtn" class="btn" disabled>
-                Download Odoo Statement (.xlsx)
-            </button>
-            <button id="downloadMutasiBtn" class="btn btn-secondary" disabled>
-                Download Tabel Mutasi Lengkap (.xlsx)
-            </button>
-        </div>
+            <figure class="hero-art" aria-label="Illustration of a bank statement turning into a ready-to-reconcile table">
+                <div class="hero-visual">
+                    <span class="visual-label">01 / FROM STATEMENT TO STRUCTURE</span>
+                    <div class="document-stack">
+                        <div class="mini-doc">
+                            <span>BANK STATEMENT</span>
+                            <b>01 — 31</b>
+                            <i></i><i></i><i></i><i></i>
+                            <small>PDF · CSV · XLSX</small>
+                        </div>
+                        <span class="transfer-arrow">⟶</span>
+                        <div class="mini-table">
+                            <span>READY TO RECONCILE <b>✓</b></span>
+                            <div><i>Date</i><i>Label</i><i>Amount</i></div>
+                            <div><i>01.01</i><i>Receipt</i><i>+ 200,856</i></div>
+                            <div><i>02.01</i><i>Payment</i><i>− 50,000</i></div>
+                            <div><i>03.01</i><i>Receipt</i><i>+ 1,250,000</i></div>
+                            <div><i>04.01</i><i>Bank fee</i><i>− 6,500</i></div>
+                        </div>
+                    </div>
+                    <span class="visual-footnote">Statement in, Odoo lines out. Nothing leaves the browser.</span>
+                </div>
+            </figure>
 
-        <!-- Status Box -->
-        <div id="statusBox" class="status-box"></div>
+            <div class="hero-bottom">
+                <a href="#converter">SCROLL TO CONVERT <span>↓</span></a>
+                <span>ACCOUNTING <i>×</i> AUTOMATION <i>×</i> PRIVACY</span>
+                <span>WORKS OFFLINE ONCE LOADED</span>
+            </div>
+        </section>
 
-        <!-- Account Info Card -->
-        <div id="accountCard" class="account-card">
-            <div class="account-grid">
-                <div class="meta-item">
-                    <span class="meta-label">Bank</span>
-                    <span class="meta-value" id="metaBank">-</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Nama Rekening</span>
-                    <span class="meta-value" id="metaNama">-</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">No. Rekening</span>
-                    <span class="meta-value" id="metaNoRek">-</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Periode Mutasi</span>
-                    <span class="meta-value" id="metaPeriode">-</span>
-                </div>
-                <div class="meta-item">
-                    <span class="meta-label">Integritas Data</span>
-                    <span class="meta-value success" id="metaIntegrity">OK</span>
-                </div>
+        <!-- EVIDENCE STRIP -->
+        <div class="evidence-wrap">
+            <div class="evidence-strip">
+                <div><span class="evidence-number">4</span><span>Indonesian banks<br>in one tool</span></div>
+                <div><span class="evidence-number">5</span><span>input formats, from CSV<br>to digital PDF</span></div>
+                <div><span class="evidence-number">2</span><span>Excel exports from<br>every statement</span></div>
+                <div><span class="evidence-number">0</span><span>files sent<br>to any server</span></div>
             </div>
         </div>
 
-        <!-- Interactive Data Preview -->
-        <div id="previewSection" class="preview-section">
-            <div class="preview-header">
-                <span class="preview-title" id="previewTitle">Preview Transaksi</span>
-                <span class="preview-count" id="previewCount">0 baris</span>
+        <!-- 01 CONVERTER -->
+        <section class="section" id="converter">
+            <div class="section-index">
+                <span>01 / THE CONVERTER</span>
+                <span>THREE STEPS, ONE CLEAN FILE</span>
             </div>
-            <div class="table-wrapper">
-                <table id="previewTable">
-                    <thead>
-                        <tr id="previewTableHead"></tr>
-                    </thead>
-                    <tbody id="previewTableBody"></tbody>
-                </table>
+            <div class="section-heading">
+                <h2>Drop a statement.<br>Get a <em>ledger.</em></h2>
+                <p>Choose the bank, add the original file from internet banking, and download. You'll see the account details and a preview of the transactions before you export.</p>
             </div>
-        </div>
 
-        <!-- Rules / Guidance Card -->
-        <div class="rules-card" id="rulesCard">
-            <strong id="rulesTitle">Keterangan Format File Bank Mandiri:</strong>
-            <ul id="rulesList">
-                <li>Mendukung file <code>.csv</code>asli unduhan Kopra</li>
-                <li>Kolom otomatis terdeteksi: <code>PostDate/Date</code>, <code>Remarks/Keterangan</code>, <code>Credit</code>, <code>Debit</code>.</li>
-                <li>Mendukung ekspor ke <b>Odoo Clean (.xlsx)</b> dan <b>Tabel Mutasi Lengkap (.xlsx)</b>.</li>
-            </ul>
-        </div>
+            <div class="tool-card">
+                <!-- Step I -->
+                <div class="tool-step">
+                    <span class="step-number">I.</span>
+                    <div class="step-body">
+                        <h3>Choose your bank</h3>
+                        <div class="tabs-nav" role="tablist" aria-label="Bank">
+                            <button id="tabMANDIRI" class="tab-btn active mandiri-tab" type="button" role="tab">
+                                <img src="public/Mandiri.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">Mandiri</span>
+                                <span class="tab-badge">CSV · XLSX</span>
+                            </button>
+                            <button id="tabBCA" class="tab-btn bca-tab" type="button" role="tab">
+                                <img src="public/BCA.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">BCA</span>
+                                <span class="tab-badge">PDF</span>
+                            </button>
+                            <button id="tabBRI" class="tab-btn bri-tab" type="button" role="tab">
+                                <img src="public/BRI.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">BRI</span>
+                                <span class="tab-badge">CSV · XLSX</span>
+                            </button>
+                            <button id="tabBSI" class="tab-btn bsi-tab" type="button" role="tab">
+                                <img src="public/BSI.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">BSI</span>
+                                <span class="tab-badge">XLSX · XLS</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="footer-credit">
-            &copy; 2026 Imam Wahyudi dan Indah Tri Hartini
-        </div>
-    </div>
+                <!-- Step II -->
+                <div class="tool-step">
+                    <span class="step-number">II.</span>
+                    <div class="step-body">
+                        <h3>Add the statement file</h3>
+                        <div class="upload-area" id="dropZone" role="button" tabindex="0" aria-describedby="uploadSublabel">
+                            <span class="upload-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v8h8"/><path d="M19 24h12M19 30h12M19 36h7"/></svg>
+                            </span>
+                            <span class="file-label" id="uploadLabel">Choose or drop your Bank Mandiri statement</span>
+                            <span class="file-sublabel" id="uploadSublabel">Accepted: .csv, .xlsx, .xls</span>
+                            <div class="file-name" id="fileNameDisplay" style="display: none;"></div>
+                            <input type="file" id="fileInput" accept=".csv, .xlsx, .xls">
+                        </div>
+                        <p class="privacy-note"><span>✳</span> Read on this device only. The file is never uploaded.</p>
+                    </div>
+                </div>
+
+                <!-- Step III -->
+                <div class="tool-step">
+                    <span class="step-number">III.</span>
+                    <div class="step-body">
+                        <h3>Download your files</h3>
+                        <div class="btn-group">
+                            <button id="downloadOdooBtn" class="btn" type="button" disabled>
+                                <span>Odoo statement <small>.xlsx</small></span><span aria-hidden="true">↓</span>
+                            </button>
+                            <button id="downloadMutasiBtn" class="btn btn-secondary" type="button" disabled>
+                                <span>Full transaction table <small>.xlsx</small></span><span aria-hidden="true">↓</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
+
+                <!-- Account info -->
+                <div id="accountCard" class="account-card">
+                    <div class="account-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">BANK</span>
+                            <span class="meta-value" id="metaBank">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">ACCOUNT NAME</span>
+                            <span class="meta-value" id="metaNama">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">ACCOUNT NO.</span>
+                            <span class="meta-value" id="metaNoRek">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">PERIOD</span>
+                            <span class="meta-value" id="metaPeriode">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">BALANCE CHECK</span>
+                            <span class="meta-value success" id="metaIntegrity">OK</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview -->
+                <div id="previewSection" class="preview-section">
+                    <div class="preview-header">
+                        <span class="preview-title" id="previewTitle">Transaction preview</span>
+                        <span class="preview-count" id="previewCount">0 rows</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="previewTable">
+                            <thead>
+                                <tr id="previewTableHead"></tr>
+                            </thead>
+                            <tbody id="previewTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Format notes -->
+                <div class="rules-card" id="rulesCard">
+                    <strong id="rulesTitle">File notes for Bank Mandiri</strong>
+                    <ul id="rulesList">
+                        <li>Accepts the original <code>.csv</code> export from Kopra, or <code>.xlsx</code> / <code>.xls</code> from Mandiri.</li>
+                        <li>Columns are detected automatically: <code>PostDate/Date</code>, <code>Remarks/Description</code>, <code>Credit</code>, <code>Debit</code>.</li>
+                        <li>Exports to an <b>Odoo statement (.xlsx)</b> and a <b>full transaction table (.xlsx)</b>.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02 FEATURES -->
+        <section class="section" id="features">
+            <div class="section-index">
+                <span>02 / THE ADVANTAGES</span>
+                <span>WHY IT SAVES YOUR MONTH-END</span>
+            </div>
+            <div class="section-heading">
+                <h2>Built for the way<br><em>accountants work.</em></h2>
+                <p>Every bank exports its statements differently. This tool absorbs those differences so you can get on with the reconciliation.</p>
+            </div>
+
+            <div class="feature-grid">
+                <article class="feature">
+                    <span class="feature-number">I.</span>
+                    <h3>Private by design</h3>
+                    <p>Reading, cleaning and building the Excel files all happen inside your browser. No statement, account number or customer name is sent to a server, an API or a database, and the tool keeps working offline once the page has loaded.</p>
+                    <div class="tags"><span>Zero uploads</span><span>Offline-ready</span><span>No tracking</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">II.</span>
+                    <h3>Reads the original PDF, as it is</h3>
+                    <p>BCA e-statements are read directly with PDF.js. There's no detour through a PDF-to-text converter or desktop software, and transactions keep their exact order because text is grouped by its position on the page.</p>
+                    <div class="tags"><span>BCA</span><span>Digital PDF</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">III.</span>
+                    <h3>Any CSV, any computer</h3>
+                    <p>Separators (semicolon, comma, tab or pipe) and line endings from Windows, Unix and classic Mac are detected for you. The invisible byte-order mark that Excel adds is removed, so headers are never misread.</p>
+                    <div class="tags"><span>Auto delimiter</span><span>BOM cleaner</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">IV.</span>
+                    <h3>The file you already have</h3>
+                    <p>Mandiri and BRI accept CSV or native Excel. BSI accepts true <code>.xlsx</code> as well as the web-export <code>.xls</code> that is really an HTML table, the file that makes most tools crash. No re-saving first.</p>
+                    <div class="tags"><span>CSV</span><span>XLSX</span><span>HTML-as-XLS</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">V.</span>
+                    <h3>One transaction, one clear line</h3>
+                    <p>Transfer notes that a statement spreads over several rows (type, reference, remark, sender or recipient) are joined into one complete description. Debits become negative amounts and credits positive, the way Odoo expects them.</p>
+                    <div class="tags"><span>Multiline merge</span><span>DB / CR signs</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">VI.</span>
+                    <h3>A balance check you can trust</h3>
+                    <p>On BCA statements, the running balance is rebuilt line by line and compared with the printed balance. Any gap is flagged before you export, so a missed transaction surfaces now rather than at the audit.</p>
+                    <div class="tags"><span>Running balance</span><span>Gap warning</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">VII.</span>
+                    <h3>Errors that tell you what to fix</h3>
+                    <p>Required columns (date, description, debit and credit) are checked as soon as the file is read. If the layout is wrong or the file belongs to another bank, the message names what is missing.</p>
+                    <div class="tags"><span>Column validation</span><span>Clear messages</span></div>
+                </article>
+                <article class="feature">
+                    <span class="feature-number">VIII.</span>
+                    <h3>Two exports from one upload</h3>
+                    <p>An Odoo statement with exactly the four import columns, plus a full transaction table with separate debit and credit, D/C type and running balance for review and internal audit. Check the preview first, then download.</p>
+                    <div class="tags"><span>Odoo · Excel</span><span>Audit-ready</span></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 03 BANKS -->
+        <section class="section" id="banks">
+            <div class="section-index">
+                <span>03 / THE BANKS</span>
+                <span>SUPPORTED STATEMENTS</span>
+            </div>
+            <div class="section-heading">
+                <h2>Four banks.<br>One <em>clean output.</em></h2>
+                <p>Download the statement from the channel you already use. Each bank has its own reader, tuned to that bank's layout.</p>
+            </div>
+
+            <div class="bank-list">
+                <article class="bank-row">
+                    <span class="bank-number">01</span>
+                    <div>
+                        <p class="bank-meta">KOPRA MANDIRI · MANDIRI ONLINE</p>
+                        <h3>Bank Mandiri</h3>
+                        <p class="bank-note">Recognises the different header names Mandiri uses (<code>PostDate</code>, <code>Remarks</code>, <code>Debit</code>, <code>Credit</code>, <code>Balance</code>) in both CSV and Excel files.</p>
+                    </div>
+                    <div class="bank-formats"><span>.csv</span><span>.xlsx</span><span>.xls</span></div>
+                </article>
+                <article class="bank-row">
+                    <span class="bank-number">02</span>
+                    <div>
+                        <p class="bank-meta">KLIKBCA BISNIS · E-STATEMENT (GIRO &amp; SAVINGS)</p>
+                        <h3>Bank Central Asia (BCA)</h3>
+                        <p class="bank-note">Reads the digital PDF directly, rebuilds multiline transfer notes, works out the year from the statement period and checks every running balance.</p>
+                    </div>
+                    <div class="bank-formats"><span>.pdf</span></div>
+                </article>
+                <article class="bank-row">
+                    <span class="bank-number">03</span>
+                    <div>
+                        <p class="bank-meta">CMS BRI · QLOLA · BRIMO</p>
+                        <h3>Bank Rakyat Indonesia (BRI)</h3>
+                        <p class="bank-note">Normalises <code>TGL_TRAN</code>, <code>DESK_TRAN</code>, <code>REMARK_CUSTOM</code>, <code>MUTASI_DEBET</code>, <code>MUTASI_KREDIT</code> and <code>SALDO_AKHIR_MUTASI</code> into one consistent layout.</p>
+                    </div>
+                    <div class="bank-formats"><span>.csv</span><span>.xlsx</span><span>.xls</span></div>
+                </article>
+                <article class="bank-row">
+                    <span class="bank-number">04</span>
+                    <div>
+                        <p class="bank-meta">BSI NET BANKING · CMS GIRO WADIAH</p>
+                        <h3>Bank Syariah Indonesia (BSI)</h3>
+                        <p class="bank-note">Picks up the account number, holder and period, then reads the multi-column transaction table from binary <code>.xlsx</code> or the HTML-table <code>.xls</code> export.</p>
+                    </div>
+                    <div class="bank-formats"><span>.xlsx</span><span>.xls</span></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 04 FORMAT -->
+        <section class="section" id="format">
+            <div class="section-index">
+                <span>04 / THE FORMAT</span>
+                <span>WHAT YOU DOWNLOAD</span>
+            </div>
+            <div class="format-grid">
+                <div>
+                    <h2>Ready for <em>Odoo</em><br>the moment it lands.</h2>
+                    <p class="large-copy">Import it straight into Odoo Accounting. No column mapping, no reformatting dates, no fixing signs.</p>
+                </div>
+                <div class="format-card">
+                    <p class="eyebrow">ODOO STATEMENT · .XLSX</p>
+                    <dl class="schema">
+                        <div><dt>Date</dt><dd>ISO date, <span>YYYY-MM-DD</span>, with the statement year applied.<em>2026-02-01</em></dd></div>
+                        <div><dt>Label</dt><dd>Transaction type, reference, transfer note and counterparty, in one line.<em>TRSF E-BANKING CR 0102/FTSCY/WS95031 …</em></dd></div>
+                        <div><dt>Partner</dt><dd>Left empty, for your Odoo reconciliation rules to fill.<em>optional</em></dd></div>
+                        <div><dt>Amount</dt><dd>Positive for credits (CR), negative for debits (DB).<em>200856.00 · −50000.00</em></dd></div>
+                    </dl>
+                    <div class="format-extra">
+                        <p class="eyebrow">AND ALONGSIDE IT</p>
+                        <h3>Full transaction table · .xlsx</h3>
+                        <p>No., date, description, debit, credit, D/C type and running balance, kept as a working paper for review and internal audit.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05 PRIVACY -->
+        <section class="contact-section" id="privacy">
+            <span class="contact-flower" aria-hidden="true">✳</span>
+            <p class="eyebrow">05 / YOUR DATA STAYS HOME</p>
+            <h2>Private by design,<br><em>not by promise.</em></h2>
+            <div class="privacy-points">
+                <div><span>I.</span><p><b>Processed on your device.</b> Statement files never leave your computer.</p></div>
+                <div><span>II.</span><p><b>Held in memory only.</b> Data lives in the open tab and is gone when you close it.</p></div>
+                <div><span>III.</span><p><b>No trackers.</b> No analytics, telemetry or third-party tracking scripts.</p></div>
+            </div>
+            <a class="email-link" href="#converter">Convert your first statement <span>↑</span></a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="footer-signature" href="#top">Bank Statement Converter.</a>
+        <span>© 2026 · IMAM WAHYUDI &amp; INDAH TRI HARTINI · MIT LICENSE</span>
+        <a href="#top">Back to the top <span>↑</span></a>
+    </footer>
 
     <!-- Scripts -->
     <script src="src/js/csv-utils.js"></script>
@@ -141,7 +408,7 @@
     <script src="src/js/bri-parser.js"></script>
     <script src="src/js/bsi-parser.js"></script>
     <script src="src/js/app.js"></script>
-
+    <script src="src/js/ui.js"></script>
 </body>
 
 </html>

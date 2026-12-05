@@ -150,7 +150,7 @@ const BSIParser = {
      */
     parseFromRawData(rawData, metadata = {}) {
         if (!rawData || rawData.length < 2) {
-            throw new Error("Tabel mutasi BSI tidak memiliki baris data yang cukup.");
+            throw new Error("The BSI transaction table doesn't contain enough data rows.");
         }
 
         let nama = metadata.nama || "";
@@ -188,7 +188,7 @@ const BSIParser = {
         }
 
         if (headerRowIdx === -1) {
-            throw new Error("Header tabel mutasi BSI tidak ditemukan (kolom Waktu Transaksi / Deskripsi).");
+            throw new Error("The BSI transaction header wasn't found (expected the Waktu Transaksi / Deskripsi columns).");
         }
 
         const records = [];
@@ -210,10 +210,10 @@ const BSIParser = {
             // Bentuk label lengkap yang informatif
             let fullLabel = deskripsi;
             if (pengirim && !fullLabel.includes(pengirim)) {
-                fullLabel += ` - Pengirim: ${pengirim}`;
+                fullLabel += ` - Sender: ${pengirim}`;
             }
             if (penerima && !fullLabel.includes(penerima)) {
-                fullLabel += ` - Penerima: ${penerima}`;
+                fullLabel += ` - Recipient: ${penerima}`;
             }
             fullLabel = this.cleanLabel(fullLabel);
 

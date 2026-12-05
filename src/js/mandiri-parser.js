@@ -61,7 +61,7 @@ const MandiriParser = {
             : { rows: csvContent.split(/\r?\n/).map(l => l.split(';')) };
 
         if (!parsed.rows || parsed.rows.length < 2) {
-            throw new Error("File CSV Bank Mandiri tidak memiliki baris data yang cukup.");
+            throw new Error("This Mandiri CSV file doesn't contain enough data rows.");
         }
 
         return this.parseFromRows(parsed.rows);
@@ -76,7 +76,7 @@ const MandiriParser = {
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 
         if (!rows || rows.length < 2) {
-            throw new Error("File Excel Bank Mandiri tidak memiliki baris data yang cukup.");
+            throw new Error("This Mandiri Excel file doesn't contain enough data rows.");
         }
 
         return this.parseFromRows(rows);
@@ -135,7 +135,7 @@ const MandiriParser = {
 
         // Validasi Format Header
         if (headerRowIdx === -1) {
-            throw new Error("Format kolom Bank Mandiri tidak dikenali. Pastikan file memiliki kolom Tanggal (PostDate), Keterangan (Remarks), dan Nominal Debit/Kredit.");
+            throw new Error("Mandiri column layout not recognised. The file needs a date column (PostDate), a description column (Remarks) and debit/credit amounts.");
         }
 
         const records = [];
@@ -181,7 +181,7 @@ const MandiriParser = {
         }
 
         if (records.length === 0) {
-            throw new Error("Tidak ditemukan transaksi valid pada file Bank Mandiri ini. Periksa apakah baris data kosong atau terpotong.");
+            throw new Error("No valid transactions were found in this Mandiri file. Check whether the data rows are empty or cut off.");
         }
 
         return {
