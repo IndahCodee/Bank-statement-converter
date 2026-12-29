@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Convert a statement — Bank Statement Converter</title>
+    <meta name="description" content="Convert a Mandiri, BCA, BRI or BSI bank statement into an Odoo statement and a full Excel transaction table. Files are read in your browser and never uploaded.">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f2eb">
+    <link rel="stylesheet" href="src/css/style.css">
+    <script>
+        try { if (localStorage.getItem('bsc-theme') === 'cocoa') document.documentElement.setAttribute('data-theme', 'cocoa'); } catch (e) {}
+    </script>
+    <!-- SheetJS: reads and writes Excel (.xlsx) files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- PDF.js: reads BCA PDF statements in the browser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+</head>
+
+<body class="tool-body">
+    <a class="skip-link" href="#converter">Skip to the converter</a>
+
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Bank Statement Converter, home">
+            <span class="brand-monogram">b<span>sc</span></span>
+            <span>Bank Statement Converter
+                <span class="brand-sub">STATEMENTS → ODOO &amp; EXCEL</span>
+            </span>
+        </a>
+        <div class="header-controls">
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Switch to cocoa evening theme">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+            </button>
+            <a class="contact-link tool-back" href="index.html"><span aria-hidden="true">←</span> About the tool</a>
+        </div>
+    </header>
+
+    <main class="tool-page" id="converter">
+        <div class="tool-intro">
+            <p class="eyebrow"><span class="tiny-flower">✳</span>THE CONVERTER</p>
+            <h1>Convert a <em>statement.</em></h1>
+            <p class="lead">Choose the bank, add the file from internet banking, check the preview and download. The file is read on this device and never uploaded.</p>
+        </div>
+
+            <div class="tool-card">
+                <!-- Step I -->
+                <div class="tool-step">
+                    <span class="step-number">I.</span>
+                    <div class="step-body">
+                        <h3>Choose your bank</h3>
+                        <div class="tabs-nav" role="tablist" aria-label="Bank">
+                            <button id="tabMANDIRI" class="tab-btn active mandiri-tab" type="button" role="tab">
+                                <img src="public/Mandiri.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">Mandiri</span>
+                                <span class="tab-badge">CSV · XLSX</span>
+                            </button>
+                            <button id="tabBCA" class="tab-btn bca-tab" type="button" role="tab">
+                                <img src="public/BCA.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">BCA</span>
+                                <span class="tab-badge">PDF</span>
+                            </button>
+                            <button id="tabBRI" class="tab-btn bri-tab" type="button" role="tab">
+                                <img src="public/BRI.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">BRI</span>
+                                <span class="tab-badge">CSV · XLSX</span>
+                            </button>
+                            <button id="tabBSI" class="tab-btn bsi-tab" type="button" role="tab">
+                                <img src="public/BSI.png" alt="" class="tab-logo" onerror="this.style.display='none'">
+                                <span class="tab-name">BSI</span>
+                                <span class="tab-badge">XLSX · XLS</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step II -->
+                <div class="tool-step">
+                    <span class="step-number">II.</span>
+                    <div class="step-body">
+                        <h3>Add the statement file</h3>
+                        <div class="upload-area" id="dropZone" role="button" tabindex="0" aria-describedby="uploadSublabel">
+                            <span class="upload-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><path d="M13 6h16l8 8v28H13z"/><path d="M29 6v8h8"/><path d="M19 24h12M19 30h12M19 36h7"/></svg>
+                            </span>
+                            <span class="file-label" id="uploadLabel">Choose or drop your Bank Mandiri statement</span>
+                            <span class="file-sublabel" id="uploadSublabel">Accepted: .csv, .xlsx, .xls</span>
+                            <div class="file-name" id="fileNameDisplay" style="display: none;"></div>
+                            <input type="file" id="fileInput" accept=".csv, .xlsx, .xls">
+                        </div>
+                        <p class="privacy-note"><span>✳</span> Read on this device only. The file is never uploaded.</p>
+                    </div>
+                </div>
+
+                <!-- Step III -->
+                <div class="tool-step">
+                    <span class="step-number">III.</span>
+                    <div class="step-body">
+                        <h3>Download your files</h3>
+                        <div class="btn-group">
+                            <button id="downloadOdooBtn" class="btn" type="button" disabled>
+                                <span>Odoo statement <small>.xlsx</small></span><span aria-hidden="true">↓</span>
+                            </button>
+                            <button id="downloadMutasiBtn" class="btn btn-secondary" type="button" disabled>
+                                <span>Full transaction table <small>.xlsx</small></span><span aria-hidden="true">↓</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
+
+                <!-- Account info -->
+                <div id="accountCard" class="account-card">
+                    <div class="account-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">BANK</span>
+                            <span class="meta-value" id="metaBank">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">ACCOUNT NAME</span>
+                            <span class="meta-value" id="metaNama">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">ACCOUNT NO.</span>
+                            <span class="meta-value" id="metaNoRek">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">PERIOD</span>
+                            <span class="meta-value" id="metaPeriode">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">BALANCE CHECK</span>
+                            <span class="meta-value success" id="metaIntegrity">OK</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview -->
+                <div id="previewSection" class="preview-section">
+                    <div class="preview-header">
+                        <span class="preview-title" id="previewTitle">Transaction preview</span>
+                        <span class="preview-count" id="previewCount">0 rows</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="previewTable">
+                            <thead>
+                                <tr id="previewTableHead"></tr>
+                            </thead>
+                            <tbody id="previewTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Format notes -->
+                <div class="rules-card" id="rulesCard">
+                    <strong id="rulesTitle">File notes for Bank Mandiri</strong>
+                    <ul id="rulesList">
+                        <li>Accepts the original <code>.csv</code> export from Kopra, or <code>.xlsx</code> / <code>.xls</code> from Mandiri.</li>
+                        <li>Columns are detected automatically: <code>PostDate/Date</code>, <code>Remarks/Description</code>, <code>Credit</code>, <code>Debit</code>.</li>
+                        <li>Exports to an <b>Odoo statement (.xlsx)</b> and a <b>full transaction table (.xlsx)</b>.</li>
+                    </ul>
+                </div>
+            </div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="footer-signature" href="index.html">Bank Statement Converter.</a>
+        <span>© 2026 · IMAM WAHYUDI &amp; INDAH TRI HARTINI · MIT LICENSE</span>
+        <a href="index.html">About the tool <span>→</span></a>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="src/js/csv-utils.js"></script>
+    <script src="src/js/mandiri-parser.js"></script>
+    <script src="src/js/bca-parser.js"></script>
+    <script src="src/js/bri-parser.js"></script>
+    <script src="src/js/bsi-parser.js"></script>
+    <script src="src/js/app.js"></script>
+    <script src="src/js/ui.js"></script>
+</body>
+
+</html>

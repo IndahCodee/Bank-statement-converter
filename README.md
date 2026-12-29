@@ -91,7 +91,8 @@ The **full transaction table (.xlsx)** contains the columns `No.`, `Date`, `Desc
 
 ```text
 Bank-statement-converter/
-├── index.html                # Application page
+├── index.html                # Landing page: overview, supported banks, output format, privacy
+├── tool.html                 # The converter itself, kept focused on the three steps
 ├── LICENSE                   # MIT licence
 ├── .gitignore
 ├── public/
@@ -122,7 +123,7 @@ Bank-statement-converter/
 No build step or compilation is needed.
 
 ### Option 1: open it directly
-Double-click `index.html`, or drag it into Chrome, Edge, Firefox or Safari. No Node.js, Python or terminal required. (An internet connection is needed the first time so the SheetJS and PDF.js libraries can load.)
+Double-click `tool.html` to go straight to the converter (or `index.html` for the landing page), or drag it into Chrome, Edge, Firefox or Safari. No Node.js, Python or terminal required. (An internet connection is needed the first time so the SheetJS and PDF.js libraries can load.)
 
 ### Option 2: local server (optional)
 

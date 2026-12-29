@@ -404,3 +404,31 @@ tbody tr:hover td { background: var(--pink-pale); }
     .format-card { padding: 26px 22px; }
     .schema > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+
+/* ---------- Landing page call-to-action and focused converter page ---------- */
+.header-cta { padding: 11px 16px; gap: 14px; font-size: 11px; white-space: nowrap; }
+.button-lg { padding: 19px 30px; font-size: 13px; gap: 22px; }
+.quick-start { max-width: 1250px; margin: 0 auto 70px; padding: 0 5%; display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+.quick-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 34px; flex-wrap: wrap; font-family: var(--serif); font-size: 21px; }
+.quick-steps span { color: var(--rose); font-style: italic; margin-right: 10px; }
+.privacy-cta { margin-top: 30px; }
+.tool-page { max-width: 1000px; margin: 0 auto; padding: 46px 5% 80px; }
+.tool-intro { margin-bottom: 30px; }
+.tool-intro h1 { font-size: clamp(38px, 4.4vw, 58px); line-height: 1.05; letter-spacing: -1.5px; margin: 16px 0 12px; }
+.tool-intro .lead { font-size: 13px; line-height: 1.85; color: var(--muted); max-width: 560px; }
+.tool-back span { margin: 0 8px 0 0; }
+@media (max-width: 860px) {
+    .quick-start { flex-direction: column; align-items: flex-start; }
+    .quick-steps { gap: 14px 26px; font-size: 18px; }
+}
+.cta-short { display: none; }
+@media (max-width: 600px) {
+    .brand > span:not(.brand-monogram) { display: none; }
+    .cta-long { display: none; }
+    .cta-short { display: inline; }
+    .header-cta { padding: 9px 12px; gap: 8px; }
+    .tool-body .contact-link.tool-back { display: inline-flex; font-size: 11px; }
+    .tool-page { padding: 30px 6% 60px; }
+    .button-lg { padding: 16px 22px; font-size: 12px; }
+}
